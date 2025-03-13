@@ -13,4 +13,20 @@ Build professional apps and take your React Native skills to next level 🚀
 👤 User Profile
 🌍 Cross-Platform Compatibility (Android, iOS)
 
+## ▬▬▬ Contents of this App ▬▬▬
+
+Login & SignUp UI
+Firebase Auth
+Custom Tab bar
+Profile Tab
+File Upload (Cloudinary)
+Wallet Tab
+Fetch & Update Wallet
+Home Tab
+Transaction Modal
+Create Transaction
+Update & Delete Transaction
+Statistics
+Search
+
 ## Screen shoot
