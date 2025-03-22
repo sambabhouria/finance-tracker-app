@@ -4,6 +4,7 @@ import Input from '@/components/Input'
 import ScreenWrapper from '@/components/ScreenWrapper'
 import Typo from '@/components/Typo'
 import { colors, spacingX, spacingY } from '@/constants/theme'
+import { useAuth } from '@/contexts/authContext'
 import { verticalScale } from '@/utils/styling'
 import { useRouter } from 'expo-router'
 
@@ -17,15 +18,19 @@ const Register = () => {
   const nameRef = useRef('')
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
+  const { register: registerUser } = useAuth()
 
   const handleSubmit = async () => {
     if (!emailRef.current || !passwordRef.current || !nameRef.current) {
-      Alert.alert('Sign up', 'Please fill all the fiels')
+      Alert.alert('Sign up', 'Please fill all the fiels!!')
       return
     }
-
-    console.log('emailRef', emailRef.current)
-    console.log('passwordRef', passwordRef.current)
+    setIsLoading(true)
+    const res = await registerUser(emailRef.current, passwordRef.current, nameRef.current)
+    setIsLoading(false)
+    if (!res.success) {
+      Alert.alert('Error while registration', res?.msg)
+    }
   }
   return (
     <ScreenWrapper>

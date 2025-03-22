@@ -4,6 +4,7 @@ import Input from '@/components/Input'
 import ScreenWrapper from '@/components/ScreenWrapper'
 import Typo from '@/components/Typo'
 import { colors, spacingX, spacingY } from '@/constants/theme'
+import { useAuth } from '@/contexts/authContext'
 import { verticalScale } from '@/utils/styling'
 import { useRouter } from 'expo-router'
 
@@ -16,15 +17,19 @@ const Login = () => {
   const passwordRef = useRef('')
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
+  const { login: loginUser } = useAuth()
 
   const handleSubmit = async () => {
     if (!emailRef.current || !passwordRef.current) {
-      Alert.alert('Login', 'Please fill all the fiels')
+      Alert.alert('Login', 'Please fill all the fiels!!!')
       return
     }
-
-    console.log('emailRef', emailRef.current)
-    console.log('passwordRef', passwordRef.current)
+    setIsLoading(true)
+    const res = await loginUser(emailRef.current, passwordRef.current)
+    setIsLoading(false)
+    if (!res.success) {
+      Alert.alert('Login', res.msg)
+    }
   }
   return (
     <ScreenWrapper>

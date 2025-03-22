@@ -1,13 +1,34 @@
 import { auth, firestore } from '@/config/firebase'
 import { AuthContextType, UserType } from '@/types'
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth'
+import { useRouter } from 'expo-router'
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword } from 'firebase/auth'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 const AuthContext = createContext<AuthContextType | null>(null)
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserType>(null)
+  const router = useRouter()
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (firestoreUser) => {
+      if (firestoreUser) {
+        setUser({
+          uid: firestoreUser?.uid,
+          email: firestoreUser?.email,
+          name: firestoreUser?.displayName,
+        })
+        updateUserData(firestoreUser.uid)
+        router.replace('/(tabs)')
+      } else {
+        setUser(null)
+        // repalce so user can not go back in rout
+        router.replace('/(auth)/welcome')
+      }
+    })
+    return () => unsub()
+  }, [])
 
   const login = async (email: string, password: string) => {
     try {
@@ -15,9 +36,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: true }
     } catch (error: any) {
       let message = error.message
+      if (message.includes('(auth/invalid-email)')) {
+        message = 'Invalid Email'
+      }
+      if (message.includes('(auth/invalid-credential)')) {
+        message = 'Invalid Credential'
+      }
       return {
         success: false,
-        message,
+        msg: message,
       }
     }
   }
@@ -37,6 +64,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch (error: any) {
       let msg = error.message
+      if (msg.includes('(auth/invalid-email)')) {
+        msg = 'Invali Email'
+      }
+      if (msg.includes('(auth/email-already-in-use)')) {
+        msg = 'Email Already in use'
+      }
+
       return {
         success: false,
         msg,
@@ -44,17 +78,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
   const updateUserData = async (uid: string) => {
-    const docRef = doc(firestore, 'users', uid)
-    const docSnap = await getDoc(docRef)
-    if (docSnap.exists()) {
-      let data = docSnap.data()
-      const userDate: UserType = {
-        uid: data?.uid || null,
-        email: data.email || null,
-        name: data.name || null,
-        image: data.image || null,
+    try {
+      const docRef = doc(firestore, 'users', uid)
+      const docSnap = await getDoc(docRef)
+
+      if (docSnap.exists()) {
+        let data = docSnap.data()
+        const userDate: UserType = {
+          uid: data?.userId || null,
+          email: data.email || null,
+          name: data.name || null,
+          image: data.image || null,
+        }
+        setUser({ ...userDate })
       }
-      user && setUser({ ...userDate })
+    } catch (error: any) {
+      let message = error.message
+      console.log(message)
     }
   }
 
