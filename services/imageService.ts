@@ -2,16 +2,16 @@ import { CLOUDINARY_UPLOAD_PRESET } from '@/constants'
 import { ResponseType } from '@/types'
 import axios from 'axios'
 
-const CLOUDINARY_CLOUD_URL = 'https://api.cloudinary.com/v1_1/dcnievv9e/image/upload'
+const CLOUDINARY_CLOUD_URL = 'https://api.cloudinary.com/v1_1/dcnievv9e/images/upload'
 
 export const uploadFileToCloudinary = async (file: { uri?: string } | string, folderName: string): Promise<ResponseType> => {
+  // console.log('🚀🚀🚀 ~ uploadFileToCloudinary ~ file:', file)
   try {
     if (typeof file === 'string') {
       return { success: true, data: file }
     }
     if (file.uri && typeof file === 'object') {
       const formData = new FormData()
-
       formData.append('file', {
         uri: file?.uri,
         type: 'image/jpeg',

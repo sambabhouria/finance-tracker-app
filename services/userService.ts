@@ -12,7 +12,9 @@ export const updateUserService = async (uid: string, updatedData: UserDataType):
         return { success: false, msg: imageUploadResponse.msg || 'Failed to upload image' }
       }
       updatedData = { ...updatedData, image: imageUploadResponse.data }
+      // updatedData.image = imageUploadResponse.data
     }
+    // ici on met a jour les données de l'utilisateur
     const userRef = doc(firestore, 'users', uid)
     await updateDoc(userRef, updatedData)
     // here we can fetch and update the user context or state we have all already do it in the authContext
