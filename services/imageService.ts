@@ -44,3 +44,13 @@ export const getProfileImage = (file: any) => {
   if (file && typeof file === 'object') return file.uri
   return require('@/assets/images/profileFallback.png')
 }
+
+export const getFilePath = (file: any): string | null => {
+  if (typeof file === 'string') {
+    return file // Assume it's a valid URI or file path
+  }
+  if (file?.uri) {
+    return file.uri // Handle file objects with a `uri` property
+  }
+  return null
+}
