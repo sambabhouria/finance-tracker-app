@@ -1,10 +1,18 @@
 import { firestore } from '@/config/firebase'
 import { ResponseType, UserDataType } from '@/types'
 import { doc, updateDoc } from 'firebase/firestore'
+import { uploadFileToCloudinary } from './imageService'
 
 export const updateUserService = async (uid: string, updatedData: UserDataType): Promise<ResponseType> => {
   try {
-    // image upload logic here
+    if (updatedData.image && typeof updatedData.image === 'object') {
+      const imageUploadResponse = await uploadFileToCloudinary(updatedData.image, 'users')
+
+      if (!imageUploadResponse.success) {
+        return { success: false, msg: imageUploadResponse.msg || 'Failed to upload image' }
+      }
+      updatedData = { ...updatedData, image: imageUploadResponse.data }
+    }
     const userRef = doc(firestore, 'users', uid)
     await updateDoc(userRef, updatedData)
     // here we can fetch and update the user context or state we have all already do it in the authContext
