@@ -7,10 +7,9 @@ import ModalWraaper from '@/components/ModalWraaper'
 import Typo from '@/components/Typo'
 import { colors, spacingX, spacingY } from '@/constants/theme'
 import { useAuth } from '@/contexts/authContext'
-import { updateUserService } from '@/services/userService'
+import { createOrUpdateWallet } from '@/services/walletService'
 import { WalletType } from '@/types'
 import { scale, verticalScale } from '@/utils/styling'
-import * as ImagePicker from 'expo-image-picker'
 import { useRouter } from 'expo-router'
 import React, { useState } from 'react'
 import { Alert, ScrollView, StyleSheet, View } from 'react-native'
@@ -26,38 +25,21 @@ const WalletModal = () => {
 
   const onSubmit = async () => {
     let { name, image } = wallet
-    if (!name.trim()) {
-      Alert.alert('User', 'Please fill all the fields')
+    if (!name.trim() || !image) {
+      Alert.alert('Wellet', 'Please fill all the fields')
       return
     }
+
+    // TODO :  INCLUDE WALLET ID IF UPDATING
+    const data: WalletType = { name, image, uid: user?.uid }
     setLoading(true)
-    // const res = await updateUserService(user?.uid || '', { name, image })
-    const res = await updateUserService(user?.uid || '', wallet)
+    const res = await createOrUpdateWallet(data)
     setLoading(false)
+    console.log('RES', res)
     if (res.success) {
-      // Alert.alert('User', 'Profile updated successfully')
-      // update the user context or state
-      updateUserData(user?.uid || '')
       router.back()
     } else {
-      Alert.alert('User', res.msg)
-    }
-  }
-
-  const onPickImage = async () => {
-    // No permissions request is necessary for launching the image library
-    let result = await ImagePicker.launchImageLibraryAsync({
-      // mediaTypes: ['images', 'videos'],
-      mediaTypes: ['images'],
-      // allowsEditing: true,
-      aspect: [4, 3],
-      quality: 0.5,
-    })
-
-    // console.log(result.assets[0])
-
-    if (!result.canceled) {
-      // setUserData({ ...userData, image: result.assets[0] })
+      Alert.alert('Wellet', res.msg)
     }
   }
 

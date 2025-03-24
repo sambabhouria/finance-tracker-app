@@ -5,8 +5,8 @@ import axios from 'axios'
 const CLOUDINARY_CLOUD_URL = 'https://api.cloudinary.com/v1_1/dcnievv9e/images/upload'
 
 export const uploadFileToCloudinary = async (file: { uri?: string } | string, folderName: string): Promise<ResponseType> => {
-  // console.log('🚀🚀🚀 ~ uploadFileToCloudinary ~ file:', file)
   try {
+    if (!file) return { success: true, data: null }
     if (typeof file === 'string') {
       return { success: true, data: file }
     }
@@ -33,7 +33,6 @@ export const uploadFileToCloudinary = async (file: { uri?: string } | string, fo
     return { success: true, msg: 'Image uploaded successfully' }
   } catch (error: any) {
     console.log('Error  while uploading image', error)
-
     return { success: false, msg: error.message || 'Error could not  upload file' }
   }
 }
