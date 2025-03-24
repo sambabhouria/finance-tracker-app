@@ -34,6 +34,7 @@ const WalletModal = () => {
 
     // TODO :  INCLUDE WALLET ID IF UPDATING
     const data: WalletType = { name, image, uid: user?.uid }
+    if (oldWallet?.id) data.id = oldWallet?.id
     setLoading(true)
     const res = await createOrUpdateWallet(data)
     setLoading(false)
