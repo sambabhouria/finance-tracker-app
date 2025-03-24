@@ -7,10 +7,11 @@ import ModalWraaper from '@/components/ModalWraaper'
 import Typo from '@/components/Typo'
 import { colors, spacingX, spacingY } from '@/constants/theme'
 import { useAuth } from '@/contexts/authContext'
-import { createOrUpdateWallet } from '@/services/walletService'
+import { createOrUpdateWallet, deleteWallet } from '@/services/walletService'
 import { WalletType } from '@/types'
 import { scale, verticalScale } from '@/utils/styling'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import * as Icons from 'phosphor-react-native'
 import React, { useEffect, useState } from 'react'
 import { Alert, ScrollView, StyleSheet, View } from 'react-native'
 
@@ -46,6 +47,33 @@ const WalletModal = () => {
     }
   }
 
+  const onDelete = async () => {
+    if (!oldWallet?.id) return
+    setLoading(true)
+    const response = await deleteWallet(oldWallet?.id)
+    setLoading(false)
+    if (response.success) {
+      router.back()
+    } else {
+      Alert.alert('Wallet', response.msg)
+    }
+  }
+
+  const showDeleteAlert = () => {
+    Alert.alert('Confirm', 'Are you sure you want to do this?\nThis action will romove all the transactions related to this wallet', [
+      {
+        text: 'Cancel',
+        onPress: () => console.log('cancel delete'),
+        style: 'cancel',
+      },
+      {
+        text: 'Delete',
+        onPress: () => onDelete(),
+        style: 'destructive',
+      },
+    ])
+  }
+
   useEffect(() => {
     if (oldWallet?.id) {
       setWallet({
@@ -78,6 +106,17 @@ const WalletModal = () => {
         </ScrollView>
       </View>
       <View style={styles.footer}>
+        {oldWallet?.id && !loading && (
+          <Button
+            onPress={showDeleteAlert}
+            style={{
+              backgroundColor: colors.rose,
+              paddingHorizontal: spacingX._15,
+            }}
+          >
+            <Icons.Trash color={colors.white} size={verticalScale(24)} weight="bold" />
+          </Button>
+        )}
         <Button style={{ flex: 1 }} onPress={onSubmit} loading={loading}>
           <Typo color={colors.black} fontWeight={'700'}>
             {oldWallet?.id ? 'Update Wallet' : 'Add Wallet'}
