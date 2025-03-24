@@ -23,14 +23,6 @@ const Wallet = () => {
       return (accumulator += item.amount || 0)
     }, 0)
 
-  // wallets.reduce(
-  //   (total, item) => {
-  //     total = total + (item?.amount || 0)
-  //     return total
-  //   },
-  //   [0]
-  // )
-
   return (
     <ScreenWrapper style={{ backgroundColor: colors.black }}>
       <View style={styles.container}>
