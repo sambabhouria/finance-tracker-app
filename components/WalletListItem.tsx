@@ -10,13 +10,23 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import Typo from './Typo'
 
 const WalletListItem = ({ item, index, router }: { item: WalletType; index: number; router: Router }) => {
+  const openWallet = () => {
+    router.push({
+      pathname: '/(modals)/walletModal',
+      params: {
+        id: item?.id,
+        name: item?.name,
+        image: item?.image,
+      },
+    })
+  }
   return (
     <Animated.View
       entering={FadeInDown.delay(index * 50)
         .springify()
         .damping(13)}
     >
-      <TouchableOpacity style={styles.container}>
+      <TouchableOpacity style={styles.container} onPress={openWallet}>
         <View style={styles.imageContainer}>
           <Image style={{ flex: 1 }} source={item?.image} contentFit="cover" transition={100} />
         </View>

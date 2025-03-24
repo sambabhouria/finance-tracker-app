@@ -10,8 +10,8 @@ import { useAuth } from '@/contexts/authContext'
 import { createOrUpdateWallet } from '@/services/walletService'
 import { WalletType } from '@/types'
 import { scale, verticalScale } from '@/utils/styling'
-import { useRouter } from 'expo-router'
-import React, { useState } from 'react'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import React, { useEffect, useState } from 'react'
 import { Alert, ScrollView, StyleSheet, View } from 'react-native'
 
 const WalletModal = () => {
@@ -22,6 +22,8 @@ const WalletModal = () => {
   })
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+
+  const oldWallet: { name: string; image: string; id: string } = useLocalSearchParams()
 
   const onSubmit = async () => {
     let { name, image } = wallet
@@ -43,10 +45,19 @@ const WalletModal = () => {
     }
   }
 
+  useEffect(() => {
+    if (oldWallet?.id) {
+      setWallet({
+        name: oldWallet?.name,
+        image: oldWallet?.image,
+      })
+    }
+  }, [])
+
   return (
     <ModalWraaper>
       <View style={styles.container}>
-        <Header title="New Wallet" leftIcon={<BackButton />} style={{ marginBottom: spacingY._10 }} />
+        <Header title={oldWallet?.id ? 'Update Wallet' : 'New Wallet'} leftIcon={<BackButton />} style={{ marginBottom: spacingY._10 }} />
         {/* form */}
         <ScrollView contentContainerStyle={styles.form}>
           <View style={styles.inputContainer}>
@@ -68,7 +79,7 @@ const WalletModal = () => {
       <View style={styles.footer}>
         <Button style={{ flex: 1 }} onPress={onSubmit} loading={loading}>
           <Typo color={colors.black} fontWeight={'700'}>
-            Add Wallet
+            {oldWallet?.id ? 'Update Wallet' : 'Add Wallet'}
           </Typo>
         </Button>
       </View>
