@@ -9,6 +9,7 @@ import { expenseCategories, transactionTypes } from '@/constants/data'
 import { colors, radius, spacingX, spacingY } from '@/constants/theme'
 import { useAuth } from '@/contexts/authContext'
 import useFetchData from '@/hooks/useFetchData'
+import { createOrUpdateTransaction } from '@/services/transactionService'
 import { deleteWallet } from '@/services/walletService'
 import { TransactionType, WalletType } from '@/types'
 import { scale, verticalScale } from '@/utils/styling'
@@ -57,6 +58,18 @@ const TransactionModal = () => {
       walletId,
       image,
       uid: user?.uid,
+    }
+    console.log('🚀 ~ onSubmit ~ transactionData:', transactionData)
+
+    // TODO: include transaction id for updating
+
+    setLoading(true)
+    const response = await createOrUpdateTransaction(transactionData)
+    setLoading(false)
+    if (response.success) {
+      router.back()
+    } else {
+      Alert.alert('Transactions', response?.msg)
     }
   }
 

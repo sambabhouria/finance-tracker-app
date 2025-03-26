@@ -18,13 +18,16 @@ Build professional apps and take your React Native skills to next level 🚀
 ![app](/login-screen.png)
 ![app](/register-screen.png)
 ![app](/home.png)![app]
+![app](/fire-base-user.png)![app]
+![app](/fire-base-wallet.png)![app]
+![app](/fire-transaction.png)![app]
 ![app](/profile-image.png)
 ![app](/profile-screen.png)
 ![app](/wallet.png)![app]
 ![app](/update-wallet.png)
 ![app](/upload-wallet-image.png)
 ![app](/deleting-wallet.png)
-![app](/transaction-modale.png)
+![app]("/transactioins.png")
 
 ## ▬▬▬ Contents of this App ▬▬▬
 
