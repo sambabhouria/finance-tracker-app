@@ -17,6 +17,7 @@ Build professional apps and take your React Native skills to next level 🚀
 
 ![app](/login-screen.png)
 ![app](/register-screen.png)
+![app](/income-expense.png)
 ![app](/home.png)![app]
 ![app](/fire-base-user.png)![app]
 ![app](/fire-base-wallet.png)![app]

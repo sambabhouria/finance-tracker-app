@@ -4,9 +4,28 @@ import * as Icons from 'phosphor-react-native'
 import React from 'react'
 import { ImageBackground, StyleSheet, View } from 'react-native'
 
+import { useAuth } from '@/contexts/authContext'
+import useFetchData from '@/hooks/useFetchData'
+import { WalletType } from '@/types'
+import { orderBy, where } from 'firebase/firestore'
 import Typo from './Typo'
 
 const HomeCard = () => {
+  const { user } = useAuth()
+  const { data: wallets, loading: walletLoading, error } = useFetchData<WalletType>('wallets', [where('uid', '==', user?.uid), orderBy('created', 'desc')])
+
+  const getTotals = () => {
+    return wallets.reduce(
+      (totals, item: WalletType) => {
+        totals.balance = totals.balance + Number(item.amount)
+        totals.income = totals.income + Number(item.totalIncome)
+        totals.expenses = totals.expenses + Number(item.totalExpenses)
+        return totals
+      },
+      { balance: 0, income: 0, expenses: 0 }
+    )
+  }
+
   return (
     <ImageBackground source={require('@/assets/images/card.png')} resizeMode="stretch" style={styles.bgImage}>
       <View style={styles.container}>
@@ -19,7 +38,7 @@ const HomeCard = () => {
             <Icons.DotsThreeOutline size={verticalScale(23)} color={colors.black} weight="fill" />
           </View>
           <Typo size={30} color={colors.black} fontWeight={'bold'}>
-            $230.23
+            $ {walletLoading ? '____' : getTotals()?.balance.toFixed(2)}
           </Typo>
         </View>
         {/* total expense and income */}
@@ -36,7 +55,7 @@ const HomeCard = () => {
             </View>
             <View style={{ alignSelf: 'center' }}>
               <Typo size={17} color={colors.green} fontWeight={'600'}>
-                $ 9807
+                $ {walletLoading ? '____' : getTotals()?.income.toFixed(2)}
               </Typo>
             </View>
           </View>
@@ -52,7 +71,7 @@ const HomeCard = () => {
             </View>
             <View style={{ alignSelf: 'center' }}>
               <Typo size={17} color={colors.rose} fontWeight={'600'}>
-                $ 957S
+                $ {walletLoading ? '____' : getTotals()?.expenses.toFixed(2)}
               </Typo>
             </View>
           </View>

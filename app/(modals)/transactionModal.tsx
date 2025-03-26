@@ -59,7 +59,6 @@ const TransactionModal = () => {
       image,
       uid: user?.uid,
     }
-    console.log('🚀 ~ onSubmit ~ transactionData:', transactionData)
 
     // TODO: include transaction id for updating
 

@@ -1,4 +1,4 @@
-import { expenseCategories } from '@/constants/data'
+import { expenseCategories, incomeCategory } from '@/constants/data'
 import { colors, radius, spacingX, spacingY } from '@/constants/theme'
 import { TransactionItemProps } from '@/types'
 import { verticalScale } from '@/utils/styling'
@@ -9,7 +9,8 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import Typo from './Typo'
 
 const TransactionItem = ({ item, index, handleClick }: TransactionItemProps) => {
-  let category = expenseCategories['groceries']
+  let category = item.type === 'income' ? incomeCategory : expenseCategories[item.category!]
+  // let category = expenseCategories['groceries']
   // let category = incomeCategory
   // console.log('🚀 ~ TransactionItem ~ category:', category)
 
