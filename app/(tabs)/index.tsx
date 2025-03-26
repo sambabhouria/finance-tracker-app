@@ -1,3 +1,4 @@
+import Button from '@/components/Button'
 import HomeCard from '@/components/HomeCard'
 import ScreenWrapper from '@/components/ScreenWrapper'
 import TransactionList from '@/components/TransactionList'
@@ -5,12 +6,14 @@ import Typo from '@/components/Typo'
 import { colors, spacingX, spacingY } from '@/constants/theme'
 import { useAuth } from '@/contexts/authContext'
 import { verticalScale } from '@/utils/styling'
+import { useRouter } from 'expo-router'
 import * as Icons from 'phosphor-react-native'
 import React from 'react'
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
 
 const Home = () => {
   const { user } = useAuth()
+  const router = useRouter()
 
   return (
     <ScreenWrapper>
@@ -35,8 +38,11 @@ const Home = () => {
             <HomeCard />
           </View>
           {/* list of transactions */}
-          <TransactionList loading={false} data={[1, 2, 3, 4, 5, 6]} title="Recent Transactions" emptyListMessage="No Transactions added yet" />
+          <TransactionList loading={false} data={[1, 2, 3, 4]} title="Recent Transactions" emptyListMessage="No Transactions added yet" />
         </ScrollView>
+        <Button style={styles.floatingButton} onPress={() => router.push('/(modals)/transactionModal')}>
+          <Icons.Plus color={colors.black} weight="bold" size={verticalScale(24)} />
+        </Button>
       </View>
     </ScreenWrapper>
   )
