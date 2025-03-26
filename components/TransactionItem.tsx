@@ -6,6 +6,7 @@ import React from 'react'
 import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
+import { Timestamp } from 'firebase/firestore'
 import Typo from './Typo'
 
 const TransactionItem = ({ item, index, handleClick }: TransactionItemProps) => {
@@ -15,6 +16,10 @@ const TransactionItem = ({ item, index, handleClick }: TransactionItemProps) => 
   // console.log('🚀 ~ TransactionItem ~ category:', category)
 
   const IconComponent = category.icon
+  const date = (item?.date as Timestamp)?.toDate()?.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+  })
   return (
     <Animated.View
       entering={FadeInDown.delay(index * 80)
@@ -28,15 +33,15 @@ const TransactionItem = ({ item, index, handleClick }: TransactionItemProps) => 
         <View style={styles.categoryDes}>
           <Typo size={17}>{category.label}</Typo>
           <Typo size={12} color={colors.neutral400} textProps={{ numberOfLines: 1 }}>
-            {category.label}
+            {item.description}
           </Typo>
         </View>
         <View style={styles.amountDate}>
-          <Typo fontWeight={'500'} color={colors.primary}>
-            + $ 290
+          <Typo fontWeight={'500'} color={item?.type === 'income' ? colors.primary : colors.rose}>
+            {`${item?.type === 'income' ? '+ $' : '- $'}${item?.amount}`}
           </Typo>
           <Typo size={13} color={colors.neutral400}>
-            1 janv
+            {date}
           </Typo>
         </View>
       </TouchableOpacity>
