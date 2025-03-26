@@ -15,15 +15,16 @@ Build professional apps and take your React Native skills to next level 🚀
 
 # 📸 Screenshot:
 
-![app](/login-screen.png)![app](/login-screen.png)
-![app](/register-screen.png)![app](/register-screen.png)
-![app](/profile-image.png)![app](/profile-image.png)
-![app](/profile-screen.png)![app](/profile-screen.png)
-![app](/wallet.png)![app](/wallet.png)
-![app](/update-wallet.png)![app](/update-wallet.png)
-![app](/upload-wallet-image.png)![app](/upload-wallet-image.png)
-![app](/deleting-wallet.png)![app](/deleting-wallet.png)
-![app](/transaction-modale.png)![app](/transaction-modale.png)
+![app](/login-screen.png)
+![app](/register-screen.png)
+![app](/home.png)![app]
+![app](/profile-image.png)
+![app](/profile-screen.png)
+![app](/wallet.png)![app]
+![app](/update-wallet.png)
+![app](/upload-wallet-image.png)
+![app](/deleting-wallet.png)
+![app](/transaction-modale.png)
 
 ## ▬▬▬ Contents of this App ▬▬▬
 
