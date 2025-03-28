@@ -14,6 +14,7 @@ import * as Icons from 'phosphor-react-native'
 import React from 'react'
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
 
+//5h21
 const Home = () => {
   const { user } = useAuth()
   const router = useRouter()
