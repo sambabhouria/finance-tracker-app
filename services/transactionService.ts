@@ -2,6 +2,7 @@ import { firestore } from '@/config/firebase'
 import { ResponseType, TransactionType, WalletType } from '@/types'
 import { collection, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 import { uploadFileToCloudinary } from './imageService'
+import { createOrUpdateWallet } from './walletService'
 
 const updateWalletForNewTransaction = async (walletId: string, amount: number, type: string) => {
   try {
@@ -54,6 +55,14 @@ export const createOrUpdateTransaction = async (transactionData: Partial<Transac
     }
     if (id) {
       // TODO: Update existing transaction
+
+      const oldTransactionSnapshot = await getDoc(doc(firestore, 'transactions', id))
+      const oldTransacition = oldTransactionSnapshot.data() as TransactionType
+      const shouldRevertOriginal = oldTransacition.type !== type || oldTransacition.amount !== amount || oldTransacition.walletId !== walletId
+      if (shouldRevertOriginal) {
+        let res = await revertAndUpdateWallets(oldTransacition, Number(amount), type, walletId)
+        if (!res.success) return res
+      }
     } else {
       // here we update wallet for new transacion
       let response = await updateWalletForNewTransaction(walletId!, Number(amount!), type)
@@ -77,6 +86,79 @@ export const createOrUpdateTransaction = async (transactionData: Partial<Transac
     }
   } catch (error: any) {
     console.log('error creating or updating transacton: ', error)
+    return {
+      success: false,
+      msg: error.message,
+    }
+  }
+}
+
+const revertAndUpdateWallets = async (
+  oldTransacition: TransactionType,
+  newTransactionAmount: number,
+  newTransactionType: string,
+  newWalletId: string
+): Promise<ResponseType> => {
+  try {
+    const originalWalletSnapShot = await getDoc(doc(firestore, 'wallets', oldTransacition.walletId))
+
+    const originalWallet = originalWalletSnapShot.data() as WalletType
+
+    let newWalletSnapshot = await getDoc(doc(firestore, 'wallets', newWalletId))
+    let newWallet = newWalletSnapshot.data() as WalletType
+
+    const revertType = oldTransacition.type === 'income' ? 'totalIncome' : 'totalExpenses'
+
+    const revertIncomeExpense: number = oldTransacition.type === 'income' ? -Number(oldTransacition.amount) : Number(oldTransacition.amount)
+    const revertedWalletAmount = Number(originalWallet.amount) + revertIncomeExpense
+    // wallet amount , after the transaction is removed
+
+    const revertedIncomeExpenseAmount = Number(originalWallet[revertType]) - Number(oldTransacition.amount)
+
+    if (newTransactionType === 'expense') {
+      // if user tries to convert income to expense on the same wallet
+      // or if the user try to increases the expense amount and dont have enough balance
+      if (oldTransacition.walletId === newWalletId && revertedWalletAmount < newTransactionAmount) {
+        return {
+          success: false,
+          msg: "The selelcted wallet don't have enough balance",
+        }
+      }
+
+      // if user tries to add expense from a new wallet but the wallet dont have enough balance
+      if (newWallet.amount! < newTransactionAmount) {
+        return {
+          success: false,
+          msg: "The selelcted wallet don't have enough balance",
+        }
+      }
+    }
+    await createOrUpdateWallet({
+      id: oldTransacition.walletId,
+      amount: revertedWalletAmount,
+      [revertType]: revertedIncomeExpenseAmount,
+    })
+
+    //////////////////////////////////////////////////////////////////////////////
+    // refetch new wallet beacouse we may have just update it
+    newWalletSnapshot = await getDoc(doc(firestore, 'wallets', newWalletId))
+    newWallet = newWalletSnapshot.data() as WalletType
+
+    const updateType = newTransactionType === 'income' ? 'totalIncome' : 'totalExpenses'
+    const updatedTransactionAmount: number = newTransactionType === 'income' ? Number(newTransactionAmount) : -Number(newTransactionAmount)
+    const newWalletAmount = Number(newWallet.amount) + updatedTransactionAmount
+    const newIncomeExpenseAmount = Number(newWallet[updateType]! + Number(newTransactionAmount))
+
+    await createOrUpdateWallet({
+      id: newWalletId,
+      amount: newWalletAmount,
+      [revertType]: newIncomeExpenseAmount,
+    })
+
+    return {
+      success: true,
+    }
+  } catch (error: any) {
     return {
       success: false,
       msg: error.message,

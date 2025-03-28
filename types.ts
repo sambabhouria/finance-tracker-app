@@ -152,3 +152,15 @@ export type WalletType = {
   uid?: string
   created?: Date
 }
+
+export type ParamType = {
+  id: string
+  type: string
+  amount: string
+  category?: string
+  date: string
+  description?: string
+  image?: string
+  uid?: string
+  walletId: string
+}

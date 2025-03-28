@@ -11,13 +11,13 @@ import { useAuth } from '@/contexts/authContext'
 import useFetchData from '@/hooks/useFetchData'
 import { createOrUpdateTransaction } from '@/services/transactionService'
 import { deleteWallet } from '@/services/walletService'
-import { TransactionType, WalletType } from '@/types'
+import { ParamType, TransactionType, WalletType } from '@/types'
 import { scale, verticalScale } from '@/utils/styling'
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { orderBy, where } from 'firebase/firestore'
 import * as Icons from 'phosphor-react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { Dropdown } from 'react-native-element-dropdown'
 
@@ -40,7 +40,7 @@ const TransactionModal = () => {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
-  const oldTransaction: { name: string; image: string; id: string } = useLocalSearchParams()
+  const oldTransaction: ParamType = useLocalSearchParams()
 
   const onSubmit = async () => {
     const { type, amount, description, date, category, walletId, image } = transaction
@@ -61,6 +61,7 @@ const TransactionModal = () => {
     }
 
     // TODO: include transaction id for updating
+    if (oldTransaction?.id) transactionData.id = oldTransaction.id
 
     setLoading(true)
     const response = await createOrUpdateTransaction(transactionData)
@@ -107,14 +108,19 @@ const TransactionModal = () => {
     ])
   }
 
-  // useEffect(() => {
-  //   if (oldTransaction?.id) {
-  //     setTransaction({
-  //       name: oldTransaction?.name,
-  //       image: oldTransaction?.image,
-  //     })
-  //   }
-  // }, [])
+  useEffect(() => {
+    if (oldTransaction?.id) {
+      setTransaction({
+        type: oldTransaction.type,
+        amount: Number(oldTransaction.amount),
+        description: oldTransaction.description || '',
+        category: oldTransaction.category || '',
+        date: new Date(oldTransaction.date),
+        walletId: oldTransaction.walletId,
+        image: oldTransaction.image,
+      })
+    }
+  }, [])
 
   return (
     <ModalWraaper>
