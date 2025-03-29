@@ -1,6 +1,6 @@
 import { firestore } from '@/config/firebase'
 import { ResponseType, WalletType } from '@/types'
-import { collection, deleteDoc, doc, setDoc } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDocs, query, setDoc, where, writeBatch } from 'firebase/firestore'
 import { uploadFileToCloudinary } from './imageService'
 
 export const createOrUpdateWallet = async (walletData: Partial<WalletType>): Promise<ResponseType> => {
@@ -46,10 +46,46 @@ export const deleteWallet = async (walletId: string): Promise<ResponseType> => {
     const walletRef = doc(firestore, 'wallets', walletId)
     await deleteDoc(walletRef)
 
-    // TODO : delete all transactions relative to this wallet
+    // delete all transactions relative to this wallet
+    // i dont add the await , batch is running the firebase part
+    deleteTransactionByWalletId(walletId)
+
     return {
       success: true,
       msg: 'Wallet deleted successfully',
+    }
+  } catch (error: any) {
+    return {
+      success: false,
+      msg: error.message,
+    }
+  }
+}
+
+export const deleteTransactionByWalletId = async (walletId: string): Promise<ResponseType> => {
+  try {
+    let hasMoreTransactions = true
+    while (hasMoreTransactions) {
+      const transactionQuery = query(collection(firestore, 'transactions'), where('walletId', '==', walletId))
+      const transactionSnapshot = await getDocs(transactionQuery)
+      if (transactionSnapshot.size === 0) {
+        hasMoreTransactions = false
+        break
+      }
+
+      const batch = writeBatch(firestore)
+
+      transactionSnapshot.forEach((transactionDoc) => {
+        batch.delete(transactionDoc.ref)
+      })
+
+      await batch.commit()
+      console.log(`${transactionSnapshot.size} transactions deleted in this batch`)
+    }
+
+    return {
+      success: true,
+      msg: 'All transaction was deleted successfully',
     }
   } catch (error: any) {
     return {
