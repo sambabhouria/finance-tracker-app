@@ -133,12 +133,14 @@ const revertAndUpdateWallets = async (
         }
       }
     }
+
     await createOrUpdateWallet({
       id: oldTransacition.walletId,
       amount: revertedWalletAmount,
       [revertType]: revertedIncomeExpenseAmount,
     })
 
+    // revert completed
     //////////////////////////////////////////////////////////////////////////////
     // refetch new wallet beacouse we may have just update it
     newWalletSnapshot = await getDoc(doc(firestore, 'wallets', newWalletId))

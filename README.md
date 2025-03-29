@@ -29,6 +29,7 @@ Build professional apps and take your React Native skills to next level 🚀
 ![app](/upload-wallet-image.png)
 ![app](/deleting-wallet.png)
 ![app]("/transactioins.png")
+![app]("/update-transaction.png.png")
 
 ## ▬▬▬ Contents of this App ▬▬▬
 
