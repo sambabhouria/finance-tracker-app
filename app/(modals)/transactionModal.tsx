@@ -9,8 +9,8 @@ import { expenseCategories, transactionTypes } from '@/constants/data'
 import { colors, radius, spacingX, spacingY } from '@/constants/theme'
 import { useAuth } from '@/contexts/authContext'
 import useFetchData from '@/hooks/useFetchData'
-import { createOrUpdateTransaction } from '@/services/transactionService'
-import { deleteWallet } from '@/services/walletService'
+import { createOrUpdateTransaction, deleteTransaction } from '@/services/transactionService'
+
 import { ParamType, TransactionType, WalletType } from '@/types'
 import { scale, verticalScale } from '@/utils/styling'
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker'
@@ -76,12 +76,12 @@ const TransactionModal = () => {
   const onDelete = async () => {
     if (!oldTransaction?.id) return
     setLoading(true)
-    const response = await deleteWallet(oldTransaction?.id)
+    const response = await deleteTransaction(oldTransaction?.id, oldTransaction.walletId)
     setLoading(false)
     if (response.success) {
       router.back()
     } else {
-      Alert.alert('Wallet', response.msg)
+      Alert.alert('Transaction', response.msg)
     }
   }
 
@@ -94,7 +94,7 @@ const TransactionModal = () => {
   }
 
   const showDeleteAlert = () => {
-    Alert.alert('Confirm', 'Are you sure you want to do this?\nThis action will romove all the transactions related to this wallet', [
+    Alert.alert('Confirm', 'Are you sure you want to do this transactions?\nThis action will romove  the transactions related to this wallet', [
       {
         text: 'Cancel',
         onPress: () => console.log('cancel delete'),

@@ -1,6 +1,6 @@
 import { firestore } from '@/config/firebase'
 import { ResponseType, TransactionType, WalletType } from '@/types'
-import { collection, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 import { uploadFileToCloudinary } from './imageService'
 import { createOrUpdateWallet } from './walletService'
 
@@ -159,6 +159,58 @@ const revertAndUpdateWallets = async (
 
     return {
       success: true,
+    }
+  } catch (error: any) {
+    return {
+      success: false,
+      msg: error.message,
+    }
+  }
+}
+
+export const deleteTransaction = async (transactionId: string, walletId: string): Promise<ResponseType> => {
+  try {
+    const transactionRef = doc(firestore, 'transactions', transactionId)
+    const transactionSnapshot = await getDoc(transactionRef)
+
+    if (!transactionSnapshot.exists()) {
+      return {
+        success: false,
+        msg: 'Transaction not found!!!',
+      }
+    }
+
+    const transactionData = transactionSnapshot.data() as TransactionType
+    const transactionType = transactionData.type
+    const transactionAmount = transactionData.amount
+
+    // fetch wallet and update amount, totalIncome or totalExpress
+    const walletSnapShot = await getDoc(doc(firestore, 'wallets', walletId))
+    const walletData = walletSnapShot.data() as WalletType
+
+    // check fields to be updated base on transaction type
+    const updateType = transactionType === 'income' ? 'totalIncome' : 'totalExpenses'
+    const newWalletAmount = walletData?.amount! - (transactionType === 'income' ? transactionAmount : -transactionAmount)
+    const newIncomeExpenseAmount = walletData[updateType]! - transactionAmount
+
+    // if its expense and wallet amount can  go bellow zero
+    if (transactionType === 'expense' && newWalletAmount < 0) {
+      return {
+        success: false,
+        msg: 'You can not delete this transaction',
+      }
+    }
+
+    await createOrUpdateWallet({
+      id: walletId,
+      amount: newWalletAmount,
+      [updateType]: newIncomeExpenseAmount,
+    })
+
+    await deleteDoc(transactionRef)
+    return {
+      success: true,
+      msg: 'Tranaction deleted successfully',
     }
   } catch (error: any) {
     return {
