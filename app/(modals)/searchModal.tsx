@@ -2,9 +2,13 @@ import BackButton from '@/components/BackButton';
 import Header from '@/components/Header';
 import Input from '@/components/Input';
 import ModalWraaper from '@/components/ModalWraaper';
+import TransactionList from '@/components/TransactionList';
 import { colors, spacingY } from '@/constants/theme';
 import { useAuth } from '@/contexts/authContext';
+import useFetchData from '@/hooks/useFetchData';
+import { TransactionType } from '@/types';
 import { useRouter } from 'expo-router';
+import { orderBy, where } from 'firebase/firestore';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -13,6 +17,24 @@ const SearchModal = () => {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const [search, setSearch] = useState('');
+
+  const constraints = [where('uid', '==', user?.uid), orderBy('date', 'desc')];
+
+  const { data: allTransactions, loading: transactionLoading, error } = useFetchData<TransactionType>('transactions', constraints);
+
+  const filtredTransactions = allTransactions.filter((transaction: TransactionType) => {
+    if (search.length > 1) {
+      if (
+        transaction.category?.toLowerCase()?.includes(search?.toLowerCase()) ||
+        transaction.type?.toLowerCase()?.includes(search?.toLowerCase()) ||
+        transaction.description?.toLowerCase()?.includes(search?.toLowerCase())
+      ) {
+        return true;
+      }
+      return false;
+    }
+    return true;
+  });
 
   return (
     <ModalWraaper style={{ backgroundColor: colors.neutral900 }}>
@@ -30,6 +52,9 @@ const SearchModal = () => {
                 backgroundColor: colors.neutral800,
               }}
             />
+          </View>
+          <View>
+            <TransactionList loading={transactionLoading} emptyListMessage="No tarnsactions match your search keywords" data={filtredTransactions} />
           </View>
         </ScrollView>
       </View>
