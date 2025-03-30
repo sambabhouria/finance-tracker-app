@@ -1,26 +1,26 @@
-import Button from '@/components/Button'
-import HomeCard from '@/components/HomeCard'
-import ScreenWrapper from '@/components/ScreenWrapper'
-import TransactionList from '@/components/TransactionList'
-import Typo from '@/components/Typo'
-import { colors, spacingX, spacingY } from '@/constants/theme'
-import { useAuth } from '@/contexts/authContext'
-import useFetchData from '@/hooks/useFetchData'
-import { TransactionType } from '@/types'
-import { verticalScale } from '@/utils/styling'
-import { useRouter } from 'expo-router'
-import { limit, orderBy, where } from 'firebase/firestore'
-import * as Icons from 'phosphor-react-native'
-import React from 'react'
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
+import Button from '@/components/Button';
+import HomeCard from '@/components/HomeCard';
+import ScreenWrapper from '@/components/ScreenWrapper';
+import TransactionList from '@/components/TransactionList';
+import Typo from '@/components/Typo';
+import { colors, spacingX, spacingY } from '@/constants/theme';
+import { useAuth } from '@/contexts/authContext';
+import useFetchData from '@/hooks/useFetchData';
+import { TransactionType } from '@/types';
+import { verticalScale } from '@/utils/styling';
+import { useRouter } from 'expo-router';
+import { limit, orderBy, where } from 'firebase/firestore';
+import * as Icons from 'phosphor-react-native';
+import React from 'react';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 //5h21
 const Home = () => {
-  const { user } = useAuth()
-  const router = useRouter()
-  const constraints = [where('uid', '==', user?.uid), orderBy('date', 'desc'), limit(30)]
+  const { user } = useAuth();
+  const router = useRouter();
+  const constraints = [where('uid', '==', user?.uid), orderBy('date', 'desc'), limit(30)];
 
-  const { data: recentTransactions, loading: transactionLoading, error } = useFetchData<TransactionType>('transactions', constraints)
+  const { data: recentTransactions, loading: transactionLoading, error } = useFetchData<TransactionType>('transactions', constraints);
 
   return (
     <ScreenWrapper>
@@ -35,7 +35,7 @@ const Home = () => {
               {user?.name}
             </Typo>
           </View>
-          <TouchableOpacity style={styles.searchIcon}>
+          <TouchableOpacity style={styles.searchIcon} onPress={() => router.push('/(modals)/searchModal')}>
             <Icons.MagnifyingGlass size={verticalScale(22)} color={colors.neutral200} weight="bold" />
           </TouchableOpacity>
         </View>
@@ -52,10 +52,10 @@ const Home = () => {
         </Button>
       </View>
     </ScreenWrapper>
-  )
-}
+  );
+};
 
-export default Home
+export default Home;
 
 const styles = StyleSheet.create({
   container: {
@@ -88,4 +88,4 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(100),
     gap: spacingX._25,
   },
-})
+});
