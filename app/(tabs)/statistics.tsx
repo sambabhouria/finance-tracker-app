@@ -4,7 +4,7 @@ import ScreenWrapper from '@/components/ScreenWrapper';
 import TransactionList from '@/components/TransactionList';
 import { colors, radius, spacingX, spacingY } from '@/constants/theme';
 import { useAuth } from '@/contexts/authContext';
-import { fetchMonthlyStats, fetchWeaklyStats } from '@/services/transactionService';
+import { fetchMonthlyStats, fetchWeaklyStats, fetchYearlyStats } from '@/services/transactionService';
 import { scale, verticalScale } from '@/utils/styling';
 import SegmentedControl from '@react-native-segmented-control/segmented-control';
 import React, { useEffect, useState } from 'react';
@@ -44,7 +44,17 @@ const Statistics = () => {
       Alert.alert('Error', response.msg);
     }
   }
-  async function getYearStats(): Promise<void> {}
+  async function getYearStats(): Promise<void> {
+    setChartLoading(true);
+    let response = await fetchYearlyStats(user?.uid as string);
+    setChartLoading(false);
+    if (response.success) {
+      setChatData(response.data.stats);
+      setTransactions(response.data.transactions);
+    } else {
+      Alert.alert('Error', response.msg);
+    }
+  }
 
   useEffect(() => {
     const fetchData = async () => {

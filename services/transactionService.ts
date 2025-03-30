@@ -1,7 +1,7 @@
 import { firestore } from '@/config/firebase';
 import { colors } from '@/constants/theme';
 import { ResponseType, TransactionType, WalletType } from '@/types';
-import { getLast12Months, getLast7Days } from '@/utils/common';
+import { getLast12Months, getLast7Days, getYearsRange } from '@/utils/common';
 import { scale } from '@/utils/styling';
 import { collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore';
 import { uploadFileToCloudinary } from './imageService';
@@ -361,7 +361,73 @@ export const fetchMonthlyStats = async (uid: string): Promise<ResponseType> => {
   } catch (error) {
     return {
       success: false,
-      msg: 'Error while fetching weekly stats',
+      msg: 'Error while fetching monthly stats',
+    };
+  }
+};
+
+export const fetchYearlyStats = async (uid: string): Promise<ResponseType> => {
+  try {
+    const db = firestore;
+    const twelveMonthsAgoTransactionQuery = query(collection(db, 'transactions'), orderBy('date', 'desc'), where('uid', '==', uid));
+
+    const querySnapshot = await getDocs(twelveMonthsAgoTransactionQuery);
+    const transactions: TransactionType[] = [];
+
+    const firstTransaction = querySnapshot.docs.reduce((earliset, doc) => {
+      const transactionDate = doc.data().date.toDate();
+      return transactionDate < earliset ? transactionDate : earliset;
+    }, new Date());
+
+    const firstYear = firstTransaction.getFullYear();
+    const currentYear = new Date().getFullYear();
+    const yearlyData = getYearsRange(firstYear, currentYear);
+
+    // Process transactions  to calculate income and expense for each month
+    querySnapshot.forEach((doc) => {
+      const transaction = doc.data() as TransactionType;
+      transaction.id = doc.id; // include doc id in the transactions
+      transactions.push(transaction);
+      const transactionYear = (transaction.date as Timestamp).toDate().getFullYear();
+
+      const yearData = yearlyData.find((item: any) => item.year === transactionYear.toString());
+
+      if (yearData) {
+        if (transaction.type === 'income') {
+          yearData.income += transaction.amount;
+        } else if (transaction.type === 'expense') {
+          yearData.expense += transaction.amount;
+        }
+      }
+    });
+
+    // takes each day and creates two entries in array
+
+    const stats = yearlyData.flatMap((year: any) => [
+      {
+        value: year.income,
+        label: year.year,
+        spacing: scale(4),
+        labelWidth: scale(35),
+        frontColor: colors.primary,
+      },
+      {
+        value: year.expense,
+        frontColor: colors.rose,
+      },
+    ]);
+
+    return {
+      success: true,
+      data: {
+        stats,
+        transactions, // include all transactions details
+      },
+    };
+  } catch (error) {
+    return {
+      success: false,
+      msg: 'Error while fetching year stats',
     };
   }
 };
