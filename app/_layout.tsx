@@ -1,4 +1,6 @@
 import { AuthProvider } from '@/contexts/authContext';
+import { useColorScheme } from '@/hooks/useColorScheme';
+import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import React from 'react';
 import { StyleSheet } from 'react-native';
@@ -35,10 +37,13 @@ const StackLayout = () => {
 };
 
 export default function RootLayout() {
+  const colorScheme = useColorScheme();
   return (
-    <AuthProvider>
-      <StackLayout />
-    </AuthProvider>
+    <ThemeProvider value={colorScheme === 'light' ? DarkTheme : DefaultTheme}>
+      <AuthProvider>
+        <StackLayout />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

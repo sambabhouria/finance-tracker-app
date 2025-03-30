@@ -13,8 +13,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 const SearchModal = () => {
-  const { user, updateUserData } = useAuth();
-  const [loading, setLoading] = useState(false);
+  const { user } = useAuth();
   const router = useRouter();
   const [search, setSearch] = useState('');
 
