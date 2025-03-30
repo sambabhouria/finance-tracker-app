@@ -1,7 +1,7 @@
-import { AuthProvider } from '@/contexts/authContext'
-import { Stack } from 'expo-router'
-import React from 'react'
-import { StyleSheet } from 'react-native'
+import { AuthProvider } from '@/contexts/authContext';
+import { Stack } from 'expo-router';
+import React from 'react';
+import { StyleSheet } from 'react-native';
 
 const StackLayout = () => {
   return (
@@ -24,16 +24,22 @@ const StackLayout = () => {
           presentation: 'modal',
         }}
       />
+      <Stack.Screen
+        name="(modals)/searchModal"
+        options={{
+          presentation: 'modal',
+        }}
+      />
     </Stack>
-  )
-}
+  );
+};
 
 export default function RootLayout() {
   return (
     <AuthProvider>
       <StackLayout />
     </AuthProvider>
-  )
+  );
 }
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({});
