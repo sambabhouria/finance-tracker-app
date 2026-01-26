@@ -1,4 +1,4 @@
-# Welcome to Expense Tracker App in React Native: Source Code👋
+# Welcome to Expense Tracker App in React Native:👋
 
 Build professional apps and take your React Native skills to next level 🚀
 
